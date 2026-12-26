@@ -4,7 +4,7 @@ A Rust CLI tool that cleans YouTube URLs (removing radio/playlist parameters), f
 
 > [!WARNING]
 > Urgent info that needs immediate user attention to avoid problems (e.g., `yt-dlp` and `ffmpeg` must be installed in your `PATH`).
-> Complile it from source because the other methods are still in development!
+> And you need to complile it from source because the other methods are still in development!
 
 ## Prerequisites & Dependencies
 
