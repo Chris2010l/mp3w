@@ -2,6 +2,10 @@
 
 A Rust CLI tool that cleans YouTube URLs (removing radio/playlist parameters), fetches video metadata, downloads audio as MP3 with embedded cover art, and saves files using sanitized video titles.
 
+> [!WARNING]
+> Urgent info that needs immediate user attention to avoid problems (e.g., `yt-dlp` and `ffmpeg` must be installed in your `PATH`).
+> Complile it from source because the other methods are still in development!
+
 ## Prerequisites & Dependencies
 
 `mp3w` requires two external command-line tools to be available in your `PATH` (or in a local `libs/` folder during development):
