@@ -1,0 +1,14 @@
+# Rust build artifacts
+/target
+
+# Local binaries & test downloads
+/libs
+/output
+*.mp3
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

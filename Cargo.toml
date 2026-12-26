@@ -1,0 +1,10 @@
+[package]
+name = "mp3w"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+tokio = { version = "1.55.0", features = ["full"] }
+yt-dlp = "2.11.2"
