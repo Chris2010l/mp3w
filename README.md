@@ -20,7 +20,7 @@ By default, downloaded files are written to `~/Music/mp3w` (on Windows, verify/a
 2. Clone the repository and install globally:
 
    ```bash
-   git clone [https://github.com/](https://github.com/)<your-username>/mp3w.git
+   git clone https://github.com/Chris2010l/mp3w.git
    cd mp3w
    cargo install --path .
    ```
