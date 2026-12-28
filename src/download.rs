@@ -40,7 +40,7 @@ fn find_in_path(binary: &str) -> Option<PathBuf> {
 }
 
 fn default_output_dir() -> PathBuf {
-    std::env::var_os("HOME")
+    std::env::home_dir()
         .map(PathBuf::from)
         .map(|home| home.join("Music").join("mp3w"))
         .unwrap_or_else(|| PathBuf::from("output"))
