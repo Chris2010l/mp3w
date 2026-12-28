@@ -1,7 +1,7 @@
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
-use crate::{clean_url, download, update};
+use crate::{clean_url, download, export, update};
 
 #[derive(Parser)]
 #[command(name = "mp3w", about = "Audio-Downloader CLI")]
@@ -47,8 +47,7 @@ impl Cli {
                 update::run_update().await?;
             }
             Commands::Export { destination } => {
-                // Placeholder until export.rs is implemented
-                println!("Exporting MP3s to: {}", destination.display());
+                let _unused = export::export_mp3s(&destination);
             }
             Commands::Output { path } => {
                 // Placeholder until output.rs is implemented

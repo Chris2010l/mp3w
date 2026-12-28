@@ -3,6 +3,7 @@ use clap::Parser;
 mod clean_url;
 mod cli;
 mod download;
+mod export;
 mod update;
 
 #[tokio::main]
