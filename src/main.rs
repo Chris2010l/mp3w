@@ -7,6 +7,6 @@ mod update;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let (_, res) = tokio::join!(update::is_uptodate(), cli::Cli::parse().run());
+    let (_, res) = tokio::join!(update::check_for_updates(), cli::Cli::parse().run());
     res
 }
