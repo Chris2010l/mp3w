@@ -3,8 +3,10 @@ use clap::Parser;
 mod clean_url;
 mod cli;
 mod download;
+mod update;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    cli::Cli::parse().run().await
+    let (_, res) = tokio::join!(update::is_uptodate(), cli::Cli::parse().run());
+    res
 }
