@@ -3,6 +3,15 @@ use yt_dlp::Downloader;
 use yt_dlp::client::deps::Libraries;
 use yt_dlp::model::selector::AudioQuality;
 
+// Clean the YouTubeURl
+fn clean_yt_url(raw: String) -> String {
+    if let Some((base, _)) = raw.split_once("&list=") {
+        base.to_string()
+    } else {
+        raw.to_string()
+    }
+}
+
 fn sanitize_filename(name: &str) -> String {
     let cleaned: String = name
         .chars()
@@ -39,13 +48,6 @@ fn find_in_path(binary: &str) -> Option<PathBuf> {
     None
 }
 
-fn default_output_dir() -> PathBuf {
-    std::env::home_dir()
-        .map(PathBuf::from)
-        .map(|home| home.join("Music").join("mp3w"))
-        .unwrap_or_else(|| PathBuf::from("output"))
-}
-
 fn resolve_tool(local_name: &str, system_name: &str) -> Result<PathBuf, String> {
     let local = Path::new("libs").join(local_name);
     if local.exists() {
@@ -55,13 +57,14 @@ fn resolve_tool(local_name: &str, system_name: &str) -> Result<PathBuf, String> 
         .ok_or_else(|| format!("'{system_name}' didnt find in libs/ nor in PATH."))
 }
 
-pub async fn download(link: String) -> Result<(), Box<dyn std::error::Error>> {
+pub async fn download(mut link: String) -> Result<(), Box<dyn std::error::Error>> {
+    link = clean_yt_url(link);
     let youtube = resolve_tool("yt-dlp", "yt-dlp")?;
     let ffmpeg = resolve_tool("ffmpeg", "ffmpeg")?;
 
     println!("Building...");
     let libraries = Libraries::new(youtube, ffmpeg);
-    let output_dir = default_output_dir();
+    let output_dir = crate::storage::get_output_dir().unwrap();
     tokio::fs::create_dir_all(&output_dir).await?;
     let downloader = Downloader::builder(libraries, output_dir).build().await?;
 

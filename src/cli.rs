@@ -1,7 +1,7 @@
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
-use crate::{clean_url, download, export, update};
+use crate::commands::{self, download, export, update};
 
 #[derive(Parser)]
 #[command(name = "mp3w", about = "Audio-Downloader CLI")]
@@ -17,8 +17,6 @@ pub enum Commands {
         /// YouTube-URL (radio-/playlist-parameter getting cleaned)
         url: String,
     },
-    /// Prints only the cleaned URL
-    Clean { url: String },
     /// Updates mp3w to the latest release from GitHub
     Update,
     /// Moves downloaded MP3 files to a target directory
@@ -26,10 +24,11 @@ pub enum Commands {
         /// Destination folder path
         destination: PathBuf,
     },
-    /// Shows or sets the output directory
-    Output {
-        /// Optional new output path (prints current path if omitted)
-        path: Option<PathBuf>,
+    /// Configs all option
+    Config {
+        /// Sets the new default output directory
+        #[arg(long, short)]
+        output: PathBuf,
     },
 }
 
@@ -37,11 +36,7 @@ impl Cli {
     pub async fn run(self) -> Result<(), Box<dyn std::error::Error>> {
         match self.command {
             Commands::Download { url } => {
-                let clean = clean_url::youtube(url);
-                download::download(clean).await?;
-            }
-            Commands::Clean { url } => {
-                println!("{}", clean_url::youtube(url));
+                download::download(url).await?;
             }
             Commands::Update => {
                 update::run_update().await?;
@@ -49,19 +44,19 @@ impl Cli {
             Commands::Export { destination } => {
                 let _unused = export::export_mp3s(&destination);
             }
-            Commands::Output { path } => {
-                // Placeholder until output.rs is implemented
-                match path {
-                    Some(new_path) => {
-                        println!("Setting output directory to: {}", new_path.display());
-                    }
-                    None => {
-                        println!("Current output directory: $HOME/Music/mp3w/output");
-                    }
-                }
+            Commands::Config { output } => {
+                let resoveled_output = if output == PathBuf::from("default") {
+                    String::from("default")
+                } else {
+                    std::path::absolute(&output)
+                        .expect("Invalid path")
+                        .to_string_lossy()
+                        .into_owned()
+                };
+
+                commands::config::output::update_output_path(resoveled_output);
             }
         }
-
         Ok(())
     }
 }

@@ -1,6 +1,6 @@
 [package]
 name = "mp3w"
-version = "0.1.5"
+version = "0.1.6"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/Chris2010l/mp3w"
@@ -8,7 +8,10 @@ repository = "https://github.com/Chris2010l/mp3w"
 [dependencies]
 axoupdater = { version = "0.10.3", features = ["blocking"] }
 clap = { version = "4.6.10", features = ["derive"] }
+dirs = "7.0.0"
+serde = "1.0.230"
 tokio = { version = "1.55.0", features = ["full"] }
+toml = "1.2.3"
 yt-dlp = "2.11.2"
 
 # The profile that 'dist' will build with
