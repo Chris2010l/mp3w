@@ -3,16 +3,18 @@ use clap::Parser;
 mod cli;
 mod commands;
 mod config;
+mod logger;
 mod parser;
 mod storage;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     config::create_default_config();
+    let parsed_config = parser::get_parsed_config();
+    logger::Logger::init_global(parsed_config.verbose);
 
-    let (_, res) = tokio::join!(
-        commands::update::check_for_updates(),
-        cli::Cli::parse().run()
-    );
-    res
+    commands::update::check_for_updates().await;
+
+    let cli = cli::Cli::parse();
+    cli.run().await
 }

@@ -1,21 +1,28 @@
-use std::fs;
+use std::path::Path;
+
+use crate::logger::{log_fatal, log_verbose};
+
+fn resolve_output_path(path: &Path) -> String {
+    if path == Path::new("default") {
+        log_verbose("Keeping output_path as 'default'");
+        String::from("default")
+    } else {
+        let resolved = std::path::absolute(path)
+            .unwrap_or_else(|err| log_fatal(&format!("Invalid output path: {err}")));
+        log_verbose(&format!(
+            "Resolved output path '{}' -> '{}'",
+            path.display(),
+            resolved.display()
+        ));
+        resolved.to_string_lossy().into_owned()
+    }
+}
 
 /// Updates the output directory
 pub fn update_output_path(new_path: String) {
-    let config_file = crate::config::get_config_dir().join("config.toml");
-    let content = fs::read_to_string(&config_file).expect("Couldn't read config.toml");
-
-    let updated: String = content
-        .lines()
-        .map(|line| {
-            if line.trim_start().starts_with("output_path") {
-                format!("output_path = {:?}", new_path)
-            } else {
-                line.to_string()
-            }
-        })
-        .collect::<Vec<_>>()
-        .join("\n");
-
-    fs::write(config_file, updated).expect("Couldn't write config.toml");
+    log_verbose(&format!("Updating output_path with input '{new_path}'"));
+    let resolved_path = resolve_output_path(Path::new(&new_path));
+    let formatted_value = format!("{resolved_path:?}");
+    log_verbose(&format!("Writing TOML key output_path = {formatted_value}"));
+    super::update_toml_key("output_path", &formatted_value);
 }

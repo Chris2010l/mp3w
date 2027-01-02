@@ -1,4 +1,4 @@
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
 use std::path::PathBuf;
 
 use crate::commands::{self, download, export, update};
@@ -26,9 +26,38 @@ pub enum Commands {
     },
     /// Configs all option
     Config {
-        /// Sets the new default output directory
+        /// Configures mp3w settings
+        #[command(subcommand)]
+        action: ConfigCommands,
+    },
+}
+
+#[derive(Copy, Clone, Debug, ValueEnum)]
+pub enum Toggle {
+    True,
+    False,
+}
+
+impl From<Toggle> for bool {
+    fn from(value: Toggle) -> Self {
+        matches!(value, Toggle::True)
+    }
+}
+
+#[derive(Subcommand)]
+pub enum ConfigCommands {
+    /// Sets the new default output directory
+    Output {
         #[arg(long, short)]
-        output: PathBuf,
+        path: PathBuf,
+    },
+    // Enables or disables verbose logging
+    Verbose {
+        enabled: Toggle,
+    },
+    /// Enables or disables the download progress bar
+    ShowDownloadBar {
+        enabled: Toggle,
     },
 }
 
@@ -44,18 +73,19 @@ impl Cli {
             Commands::Export { destination } => {
                 let _unused = export::export_mp3s(&destination);
             }
-            Commands::Config { output } => {
-                let resoveled_output = if output == PathBuf::from("default") {
-                    String::from("default")
-                } else {
-                    std::path::absolute(&output)
-                        .expect("Invalid path")
-                        .to_string_lossy()
-                        .into_owned()
-                };
-
-                commands::config::output::update_output_path(resoveled_output);
-            }
+            Commands::Config { action } => match action {
+                ConfigCommands::Output { path } => {
+                    commands::config::output::update_output_path(
+                        path.to_string_lossy().into_owned(),
+                    );
+                }
+                ConfigCommands::Verbose { enabled } => {
+                    commands::config::verbose::update_verbose(enabled.into());
+                }
+                ConfigCommands::ShowDownloadBar { enabled } => {
+                    commands::config::show_download_bar::update_show_download_bar(enabled.into());
+                }
+            },
         }
         Ok(())
     }
